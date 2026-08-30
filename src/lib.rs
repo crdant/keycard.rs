@@ -1,0 +1,49 @@
+//! OAuth 2.0 primitives for [Keycard](https://www.keycard.ai/).
+//!
+//! [`Client`] is asynchronous. Enable the `blocking` feature to use the
+//! synchronous [`blocking::Client`]. Both clients expose the same fluent
+//! request API.
+//!
+//! ```no_run
+//! # async fn example() -> Result<(), keycard::Error> {
+//! let client = keycard::Client::builder("https://example.keycard.cloud")
+//!     .basic_auth("client-id", "client-secret")
+//!     .build()?;
+//!
+//! let token = client
+//!     .exchange("user-access-token")
+//!     .resource("https://api.github.com")
+//!     .scope("repo:read")
+//!     .send()
+//!     .await?;
+//! # Ok(())
+//! # }
+//! ```
+
+mod client;
+mod error;
+mod models;
+mod pkce;
+mod protocol;
+
+#[cfg(feature = "blocking")]
+pub mod blocking;
+
+pub use client::{
+    AuthorizationCodeBuilder, Client, ClientBuilder, ClientCredentialsBuilder,
+    ImpersonationBuilder, RegistrationBuilder, TokenExchangeBuilder,
+};
+pub use error::{Error, OAuthError, Result};
+pub use models::{
+    AuthorizationServerMetadata, AuthorizeRequest, ClientRegistration, ClientRegistrationResponse,
+    Pkce, TokenResponse,
+};
+pub use pkce::{authorize_url, generate_pkce};
+pub use url::Url;
+
+/// RFC 8693 token-exchange grant type.
+pub const TOKEN_EXCHANGE_GRANT: &str = "urn:ietf:params:oauth:grant-type:token-exchange";
+/// RFC 8693 access-token type.
+pub const ACCESS_TOKEN_TYPE: &str = "urn:ietf:params:oauth:token-type:access_token";
+/// Keycard substitute-user token type used for impersonation.
+pub const SUBSTITUTE_USER_TOKEN_TYPE: &str = "urn:keycard:params:oauth:token-type:substitute-user";
