@@ -12,7 +12,7 @@ pub fn generate_pkce() -> Pkce {
     let verifier = URL_SAFE_NO_PAD.encode(random);
     let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
     Pkce {
-        verifier,
+        verifier: verifier.into(),
         challenge,
     }
 }
@@ -49,10 +49,10 @@ mod tests {
     fn generated_pkce_is_url_safe_and_consistent() {
         let pkce = generate_pkce();
         assert!(pkce.verifier.len() >= 43);
-        assert!(!pkce.verifier.contains('='));
+        assert!(!pkce.verifier.expose_secret().contains('='));
         assert_eq!(
             pkce.challenge,
-            URL_SAFE_NO_PAD.encode(Sha256::digest(pkce.verifier.as_bytes()))
+            URL_SAFE_NO_PAD.encode(Sha256::digest(pkce.verifier.expose_secret().as_bytes()))
         );
     }
 

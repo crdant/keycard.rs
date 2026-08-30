@@ -1,0 +1,11 @@
+[package]
+name = "keycard-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Framework-neutral MCP authentication for the Keycard Rust SDK"
+publish = false
+
+[dependencies]
+keycard.workspace = true
+keycard-http = { path = "../keycard-http" }

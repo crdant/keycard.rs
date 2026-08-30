@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use url::Url;
 
+use crate::SecretString;
+
 /// RFC 8414 authorization-server metadata.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct AuthorizationServerMetadata {
@@ -21,11 +23,11 @@ pub struct AuthorizationServerMetadata {
 /// A successful OAuth token response.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TokenResponse {
-    pub access_token: String,
+    pub access_token: SecretString,
     pub token_type: String,
     pub expires_in: Option<u64>,
-    pub refresh_token: Option<String>,
-    pub id_token: Option<String>,
+    pub refresh_token: Option<SecretString>,
+    pub id_token: Option<SecretString>,
     pub scope: Vec<String>,
     pub issued_token_type: Option<String>,
     pub extra: Map<String, Value>,
@@ -34,7 +36,7 @@ pub struct TokenResponse {
 /// PKCE verifier/challenge pair.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Pkce {
-    pub verifier: String,
+    pub verifier: SecretString,
     pub challenge: String,
 }
 
@@ -170,10 +172,10 @@ impl ClientRegistration {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct ClientRegistrationResponse {
     pub client_id: String,
-    pub client_secret: Option<String>,
+    pub client_secret: Option<SecretString>,
     pub client_id_issued_at: Option<u64>,
     pub client_secret_expires_at: Option<u64>,
-    pub registration_access_token: Option<String>,
+    pub registration_access_token: Option<SecretString>,
     pub registration_client_uri: Option<Url>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,

@@ -1,5 +1,5 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use reqwest::StatusCode;
+use http::StatusCode;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use url::Url;
@@ -63,11 +63,11 @@ pub(crate) fn parse_token(body: &[u8]) -> Result<TokenResponse> {
     let mut json: Map<String, Value> = serde_json::from_slice(body).map_err(|error| {
         Error::Protocol(format!("token response is not a JSON object: {error}"))
     })?;
-    let access_token = take_required_string(&mut json, "access_token")?;
+    let access_token = take_required_string(&mut json, "access_token")?.into();
     let token_type = take_string(&mut json, "token_type").unwrap_or_else(|| "Bearer".into());
     let expires_in = json.remove("expires_in").and_then(|value| value.as_u64());
-    let refresh_token = take_string(&mut json, "refresh_token");
-    let id_token = take_string(&mut json, "id_token");
+    let refresh_token = take_string(&mut json, "refresh_token").map(Into::into);
+    let id_token = take_string(&mut json, "id_token").map(Into::into);
     let issued_token_type = take_string(&mut json, "issued_token_type");
     let scope = take_string(&mut json, "scope")
         .map(|scope| scope.split_whitespace().map(str::to_owned).collect())

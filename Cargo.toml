@@ -9,6 +9,15 @@ documentation = "https://docs.rs/keycard"
 keywords = ["keycard", "oauth", "authentication", "sdk"]
 categories = ["authentication", "api-bindings"]
 
+[workspace]
+members = [
+    ".",
+    "crates/keycard-a2a",
+    "crates/keycard-http",
+    "crates/keycard-mcp",
+]
+resolver = "2"
+
 [features]
 default = ["rustls-tls"]
 rustls-tls = ["reqwest/rustls-tls"]
@@ -16,7 +25,9 @@ native-tls = ["reqwest/native-tls"]
 blocking = ["reqwest/blocking", "tokio/rt-multi-thread"]
 
 [dependencies]
+async-trait = "0.1"
 base64 = "0.22"
+http = "1"
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
@@ -28,3 +39,11 @@ url = { version = "2", features = ["serde"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+version = "0.1.0"
+
+[workspace.dependencies]
+keycard = { path = "." }

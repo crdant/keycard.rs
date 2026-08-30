@@ -1,0 +1,10 @@
+[package]
+name = "keycard-a2a"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Agent-to-agent delegation for the Keycard Rust SDK"
+publish = false
+
+[dependencies]
+keycard.workspace = true

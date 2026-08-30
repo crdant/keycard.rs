@@ -17,6 +17,8 @@ synchronous applications, lazy RFC 8414 discovery, and a fluent request API.
 - RFC 7591 dynamic client registration
 - Typed OAuth, HTTP, transport, configuration, and protocol errors
 - Endpoint overrides and custom HTTP clients
+- Injectable transports, application credentials, and clocks
+- Redacted secret values for tokens and client credentials
 - Rustls by default; optional native TLS
 - Optional synchronous API through the `blocking` feature
 
@@ -92,3 +94,10 @@ let url = authorize_url(
 
 The async and blocking clients intentionally do not retry token requests.
 Callers can apply retry policy appropriate to their operation and environment.
+
+## Workspace
+
+The root `keycard` crate contains OAuth primitives. Framework-neutral A2A,
+HTTP-authentication, and MCP crates are scaffolded under `crates/` for the next
+porting workstreams. See [PORTING.md](PORTING.md) for ownership boundaries and
+merge order.

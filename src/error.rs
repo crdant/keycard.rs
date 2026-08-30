@@ -1,4 +1,8 @@
-use reqwest::StatusCode;
+use std::error::Error as StdError;
+
+use http::StatusCode;
+
+pub(crate) type BoxError = Box<dyn StdError + Send + Sync>;
 
 /// Errors returned by the Keycard SDK.
 #[derive(Debug, thiserror::Error)]
@@ -7,8 +11,11 @@ pub enum Error {
     #[error("invalid configuration: {0}")]
     Configuration(String),
 
-    #[error("HTTP transport failed: {0}")]
-    Transport(#[from] reqwest::Error),
+    #[error("HTTP transport failed: {source}")]
+    Transport {
+        #[source]
+        source: BoxError,
+    },
 
     #[error("server returned HTTP {status}: {body}")]
     Http { status: StatusCode, body: String },
@@ -45,6 +52,12 @@ impl std::fmt::Display for OAuthError {
 impl std::error::Error for OAuthError {}
 
 impl Error {
+    pub(crate) fn transport(error: impl StdError + Send + Sync + 'static) -> Self {
+        Self::Transport {
+            source: Box::new(error),
+        }
+    }
+
     pub(crate) fn oauth(
         status: StatusCode,
         code: String,

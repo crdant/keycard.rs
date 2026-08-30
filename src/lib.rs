@@ -21,10 +21,14 @@
 //! ```
 
 mod client;
+mod clock;
+mod credential;
 mod error;
 mod models;
 mod pkce;
 mod protocol;
+mod secret;
+mod transport;
 
 #[cfg(feature = "blocking")]
 pub mod blocking;
@@ -33,12 +37,19 @@ pub use client::{
     AuthorizationCodeBuilder, Client, ClientBuilder, ClientCredentialsBuilder,
     ImpersonationBuilder, RegistrationBuilder, TokenExchangeBuilder,
 };
+pub use clock::{Clock, SystemClock};
+pub use credential::{
+    ApplicationCredential, ClientAuthentication, ClientSecret, CredentialContext,
+};
 pub use error::{Error, OAuthError, Result};
+pub use http::{HeaderMap, Method, StatusCode};
 pub use models::{
     AuthorizationServerMetadata, AuthorizeRequest, ClientRegistration, ClientRegistrationResponse,
     Pkce, TokenResponse,
 };
 pub use pkce::{authorize_url, generate_pkce};
+pub use secret::SecretString;
+pub use transport::{HttpRequest, HttpResponse, HttpTransport, ReqwestTransport};
 pub use url::Url;
 
 /// RFC 8693 token-exchange grant type.
