@@ -102,6 +102,17 @@ impl Client {
             .ok_or_else(|| Error::Protocol("metadata does not advertise a token_endpoint".into()))
     }
 
+    /// Resolves the authorization endpoint from cached discovery metadata.
+    pub async fn authorization_endpoint(&self) -> Result<Url> {
+        self.discover()
+            .await?
+            .authorization_endpoint
+            .clone()
+            .ok_or_else(|| {
+                Error::Protocol("metadata does not advertise an authorization_endpoint".into())
+            })
+    }
+
     async fn registration_endpoint(&self) -> Result<Url> {
         if let Some(endpoint) = &self.inner.registration_endpoint {
             return Ok(endpoint.clone());
@@ -173,7 +184,7 @@ impl Client {
         parse_token(&response.body)
     }
 
-    fn has_credential(&self) -> bool {
+    pub(crate) fn has_credential(&self) -> bool {
         self.inner.credential.is_some()
     }
 }

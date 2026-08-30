@@ -6,6 +6,8 @@
 
 mod authorization_code;
 mod client_credentials;
+#[cfg(feature = "native-auth")]
+mod native_authentication;
 mod registration;
 mod token_exchange;
 
@@ -17,6 +19,8 @@ use crate::{ApplicationCredential, AuthorizationServerMetadata, HttpTransport, R
 
 pub use authorization_code::AuthorizationCodeBuilder;
 pub use client_credentials::ClientCredentialsBuilder;
+#[cfg(feature = "native-auth")]
+pub use native_authentication::NativeAuthenticationBuilder;
 pub use registration::RegistrationBuilder;
 pub use token_exchange::{ImpersonationBuilder, TokenExchangeBuilder};
 
@@ -51,6 +55,10 @@ impl Client {
 
     pub fn token_endpoint(&self) -> Result<Url> {
         self.runtime.block_on(self.inner.token_endpoint())
+    }
+
+    pub fn authorization_endpoint(&self) -> Result<Url> {
+        self.runtime.block_on(self.inner.authorization_endpoint())
     }
 }
 
