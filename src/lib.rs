@@ -24,10 +24,13 @@ mod client;
 mod clock;
 mod credential;
 mod error;
+pub mod jwks;
+pub mod jwt;
 mod models;
 mod pkce;
 mod protocol;
 mod secret;
+mod token_verifier;
 mod transport;
 
 #[cfg(feature = "blocking")]
@@ -49,6 +52,7 @@ pub use models::{
 };
 pub use pkce::{authorize_url, generate_pkce};
 pub use secret::SecretString;
+pub use token_verifier::{AccessToken, TokenVerifier, TokenVerifierBuilder};
 pub use transport::{HttpRequest, HttpResponse, HttpTransport, ReqwestTransport};
 pub use url::Url;
 

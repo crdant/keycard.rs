@@ -25,6 +25,12 @@ pub enum Error {
 
     #[error("invalid OAuth response: {0}")]
     Protocol(String),
+
+    #[error(transparent)]
+    Jwt(#[from] crate::jwt::JwtError),
+
+    #[error(transparent)]
+    Jwks(#[from] crate::jwks::JwksError),
 }
 
 /// Error response returned by an OAuth endpoint.
