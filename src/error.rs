@@ -4,6 +4,55 @@ use http::StatusCode;
 
 pub(crate) type BoxError = Box<dyn StdError + Send + Sync>;
 
+/// Diagnostic detail recorded for a global or resource token-exchange failure.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ErrorDetail {
+    pub message: String,
+    pub code: Option<String>,
+    pub description: Option<String>,
+    pub raw_error: Option<String>,
+}
+
+impl ErrorDetail {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            code: None,
+            description: None,
+            raw_error: None,
+        }
+    }
+}
+
+/// The reason a resource token could not be accessed.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum ResourceAccessError {
+    #[error(
+        "cannot access resource '{resource}': global authentication error: {}",
+        details.message
+    )]
+    GlobalError {
+        resource: String,
+        details: ErrorDetail,
+    },
+
+    #[error("cannot access resource '{resource}': {}", details.message)]
+    ResourceError {
+        resource: String,
+        details: ErrorDetail,
+    },
+
+    #[error(
+        "no access token available for resource '{resource}'; available resources: {}",
+        available_resources.join(", ")
+    )]
+    MissingToken {
+        resource: String,
+        available_resources: Vec<String>,
+    },
+}
+
 /// Errors returned by the Keycard SDK.
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]

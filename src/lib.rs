@@ -20,6 +20,7 @@
 //! # }
 //! ```
 
+mod access_context;
 mod client;
 mod clock;
 mod credential;
@@ -33,6 +34,7 @@ mod transport;
 #[cfg(feature = "blocking")]
 pub mod blocking;
 
+pub use access_context::{AccessContext, AccessContextStatus};
 pub use client::{
     AuthorizationCodeBuilder, Client, ClientBuilder, ClientCredentialsBuilder,
     ImpersonationBuilder, RegistrationBuilder, TokenExchangeBuilder,
@@ -41,7 +43,7 @@ pub use clock::{Clock, SystemClock};
 pub use credential::{
     ApplicationCredential, ClientAuthentication, ClientSecret, CredentialContext,
 };
-pub use error::{Error, OAuthError, Result};
+pub use error::{Error, ErrorDetail, OAuthError, ResourceAccessError, Result};
 pub use http::{HeaderMap, Method, StatusCode};
 pub use models::{
     AuthorizationServerMetadata, AuthorizeRequest, ClientRegistration, ClientRegistrationResponse,
