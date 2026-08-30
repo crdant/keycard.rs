@@ -27,10 +27,14 @@ pub enum JwtError {
     Expired,
     #[error("JWT is not yet valid")]
     NotYetValid,
+    #[error("JWT signature is invalid")]
+    InvalidSignature,
     #[error("JWT signing failed: {0}")]
     Signing(String),
     #[error("JWT key lookup failed: {0}")]
     Key(String),
+    #[error(transparent)]
+    Jwks(#[from] crate::jwks::JwksError),
     #[error("invalid JWT verifier configuration: {0}")]
     Configuration(String),
 }
@@ -364,11 +368,7 @@ impl JwtVerifier {
             }
             Ok(_) | Err(_) => {
                 self.keyring.invalidate(&issuer, &kid).await;
-                let key = self
-                    .keyring
-                    .key(&issuer, &kid)
-                    .await
-                    .map_err(|e| JwtError::Key(e.to_string()))?;
+                let key = self.keyring.key(&issuer, &kid).await?;
                 self.verify_signature(raw, &claims, header.alg, &key)?;
                 Ok(claims)
             }
@@ -451,8 +451,16 @@ impl JwtVerifier {
         validation.validate_nbf = false;
         validation.validate_aud = false;
         validation.required_spec_claims.clear();
-        let decoded = decode::<JwtClaims>(raw, &key.key, &validation)
-            .map_err(|e| JwtError::InvalidToken(e.to_string()))?;
+        let decoded = decode::<JwtClaims>(raw, &key.key, &validation).map_err(|error| {
+            if matches!(
+                error.kind(),
+                jsonwebtoken::errors::ErrorKind::InvalidSignature
+            ) {
+                JwtError::InvalidSignature
+            } else {
+                JwtError::InvalidToken(error.to_string())
+            }
+        })?;
         if &decoded.claims != expected {
             return Err(JwtError::InvalidToken(
                 "JWT claims changed during verification".into(),
@@ -632,6 +640,42 @@ mod tests {
         verifier.verify(&SecretString::new(token)).await.unwrap();
         assert_eq!(rotating.calls.load(Ordering::SeqCst), 2);
         assert_eq!(rotating.invalidations.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn reports_an_invalid_signature_after_retrying_key_rotation() {
+        let now = 1_700_000_000;
+        let (_, wrong) = rsa_pair();
+        let (signing_private, _) = rsa_pair();
+        let keyring = Arc::new(RotatingKeyring {
+            first: wrong.clone(),
+            second: wrong,
+            calls: AtomicUsize::new(0),
+            invalidations: AtomicUsize::new(0),
+        });
+        let verifier = JwtVerifier::new(
+            keyring.clone(),
+            [Url::parse("https://issuer.example").unwrap()],
+        )
+        .unwrap()
+        .audiences(["api".into()])
+        .clock(Arc::new(FixedClock(UNIX_EPOCH + Duration::from_secs(now))));
+        let token = encode(
+            &Header {
+                kid: Some("key-1".into()),
+                ..Header::new(Algorithm::RS256)
+            },
+            &claims("https://issuer.example", now),
+            &EncodingKey::from_rsa_pem(signing_private.as_bytes()).unwrap(),
+        )
+        .unwrap();
+
+        assert!(matches!(
+            verifier.verify(&SecretString::new(token)).await,
+            Err(JwtError::InvalidSignature)
+        ));
+        assert_eq!(keyring.calls.load(Ordering::SeqCst), 2);
+        assert_eq!(keyring.invalidations.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]
