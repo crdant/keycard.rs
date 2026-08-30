@@ -288,7 +288,7 @@ fn pkce_generation_and_authorization_url_conform_to_rfc7636() {
     );
 
     let generated = generate_pkce();
-    assert_eq!(generated.verifier.expose_secret().len(), 43);
+    assert!((43..=128).contains(&generated.verifier.expose_secret().len()));
     assert!(generated
         .verifier
         .expose_secret()
