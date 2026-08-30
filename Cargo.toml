@@ -23,6 +23,7 @@ default = ["rustls-tls"]
 rustls-tls = ["reqwest/rustls-tls"]
 native-tls = ["reqwest/native-tls"]
 blocking = ["reqwest/blocking", "tokio/rt-multi-thread"]
+native-auth = ["tokio/io-util", "tokio/net", "tokio/time"]
 
 [dependencies]
 async-trait = "0.1"

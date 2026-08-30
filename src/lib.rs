@@ -20,6 +20,7 @@
 //! # }
 //! ```
 
+mod challenge;
 mod client;
 mod clock;
 mod credential;
@@ -27,7 +28,7 @@ mod error;
 pub mod jwks;
 pub mod jwt;
 mod models;
-mod pkce;
+pub mod pkce;
 mod protocol;
 mod secret;
 mod token_verifier;
@@ -36,6 +37,10 @@ mod transport;
 #[cfg(feature = "blocking")]
 pub mod blocking;
 
+pub use challenge::{
+    fetch_protected_resource_metadata, parse_resource_metadata_url, resolve_authorization_server,
+    ProtectedResourceMetadata, ResolvedAuthorizationServer,
+};
 pub use client::{
     AuthorizationCodeBuilder, Client, ClientBuilder, ClientCredentialsBuilder,
     ImpersonationBuilder, RegistrationBuilder, TokenExchangeBuilder,
@@ -50,7 +55,16 @@ pub use models::{
     AuthorizationServerMetadata, AuthorizeRequest, ClientRegistration, ClientRegistrationResponse,
     Pkce, TokenResponse,
 };
-pub use pkce::{authorize_url, generate_pkce};
+pub use pkce::{
+    authorize_url, authorize_url_with_method, generate_code_challenge,
+    generate_code_challenge_with_method, generate_code_verifier, generate_pkce,
+    generate_pkce_with_method, PkceMethod,
+};
+#[cfg(feature = "native-auth")]
+pub use pkce::{
+    BrowserOpener, CallbackServer, DefaultBrowserOpener, NativeAuthenticationBuilder,
+    PendingCallback, DEFAULT_AUTHORIZATION_TIMEOUT, DEFAULT_REDIRECT_URI,
+};
 pub use secret::SecretString;
 pub use token_verifier::{AccessToken, TokenVerifier, TokenVerifierBuilder};
 pub use transport::{HttpRequest, HttpResponse, HttpTransport, ReqwestTransport};
