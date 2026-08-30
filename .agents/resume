@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# This crate has no services or authentication to restore after an orb resumes.

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+step() {
+  printf '\n==> %s\n' "$1"
+}
+
+export PATH="$HOME/.cargo/bin:$PATH"
+
+step "Installing the Rust toolchain"
+if ! command -v cargo >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 --fail --silent --show-error \
+    https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+fi
+
+if command -v rustup >/dev/null 2>&1; then
+  rustup component add clippy rustfmt
+fi
+
+step "Fetching locked Cargo dependencies"
+cargo fetch --locked
+
+step "Precompiling tests and optional features"
+cargo test --locked --workspace --all-features --no-run
+
+step "Orb setup complete"
