@@ -21,6 +21,6 @@ step "Fetching locked Cargo dependencies"
 cargo fetch --locked
 
 step "Precompiling tests and optional features"
-cargo test --locked --all-features --no-run
+cargo test --locked --workspace --all-features --no-run
 
 step "Orb setup complete"
