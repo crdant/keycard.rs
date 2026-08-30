@@ -1,0 +1,30 @@
+{
+  "name": "RFC 8693 token exchange",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "form": {
+        "actor_token": "actor-token",
+        "actor_token_type": "urn:example:actor",
+        "audience": "example-audience",
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "requested_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "resource": "https://api.example",
+        "scope": "read write",
+        "subject_token": "subject-token",
+        "subject_token_type": "urn:ietf:params:oauth:token-type:access_token"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": {
+        "access_token": "exchanged-token",
+        "issued_token_type": "urn:ietf:params:oauth:token-type:access_token",
+        "token_type": "Bearer"
+      }
+    }
+  }]
+}

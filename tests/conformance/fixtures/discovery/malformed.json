@@ -1,0 +1,15 @@
+{
+  "name": "malformed discovery response",
+  "exchanges": [{
+    "request": {
+      "method": "GET",
+      "url": "https://issuer.example/.well-known/oauth-authorization-server",
+      "headers": { "accept": "application/json" }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "body": "{not-json"
+    }
+  }]
+}

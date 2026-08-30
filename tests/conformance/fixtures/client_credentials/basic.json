@@ -1,0 +1,28 @@
+{
+  "name": "client credentials with basic authentication",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": {
+        "authorization": "Basic Y2xpZW50OnNlY3JldA==",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "form": {
+        "grant_type": "client_credentials",
+        "resource": "https://api.example",
+        "scope": "read write"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": {
+        "access_token": "issued-token",
+        "expires_in": 300,
+        "scope": "read write",
+        "extension": 42
+      }
+    }
+  }]
+}

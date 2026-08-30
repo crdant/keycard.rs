@@ -1,0 +1,23 @@
+{
+  "name": "public authorization-code exchange",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "form": {
+        "client_id": "public-client",
+        "code": "authorization-code",
+        "code_verifier": "verifier",
+        "grant_type": "authorization_code",
+        "redirect_uri": "http://127.0.0.1/callback",
+        "resource": "https://api.example"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": { "access_token": "code-token", "refresh_token": "refresh-token" }
+    }
+  }]
+}
