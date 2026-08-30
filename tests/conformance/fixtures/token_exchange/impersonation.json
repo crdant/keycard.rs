@@ -1,0 +1,22 @@
+{
+  "name": "substitute-user impersonation",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "form": {
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "resource": "https://api.example",
+        "scope": "profile email",
+        "subject_token": "${substitute_user:person@example.com}",
+        "subject_token_type": "urn:keycard:params:oauth:token-type:substitute-user"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": { "access_token": "impersonated-token", "token_type": "Bearer" }
+    }
+  }]
+}

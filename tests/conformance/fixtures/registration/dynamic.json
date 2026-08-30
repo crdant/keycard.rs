@@ -1,0 +1,30 @@
+{
+  "name": "RFC 7591 dynamic registration",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/register",
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer initial-token",
+        "content-type": "application/json"
+      },
+      "json": {
+        "client_name": "Conformance Client",
+        "grant_types": ["authorization_code"],
+        "redirect_uris": ["http://127.0.0.1/callback"],
+        "software_statement": "statement"
+      }
+    },
+    "response": {
+      "status": 201,
+      "headers": { "content-type": "application/json" },
+      "json": {
+        "client_id": "registered-client",
+        "client_secret": "registered-secret",
+        "registration_access_token": "registration-token",
+        "custom_response": true
+      }
+    }
+  }]
+}

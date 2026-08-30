@@ -1,0 +1,21 @@
+{
+  "name": "discovery with issuer path",
+  "exchanges": [{
+    "request": {
+      "method": "GET",
+      "url": "https://issuer.example/.well-known/oauth-authorization-server/tenant",
+      "headers": { "accept": "application/json" }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": {
+        "issuer": "https://issuer.example/tenant/",
+        "authorization_endpoint": "https://issuer.example/authorize",
+        "token_endpoint": "https://issuer.example/token",
+        "registration_endpoint": "https://issuer.example/register",
+        "custom_metadata": true
+      }
+    }
+  }]
+}

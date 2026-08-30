@@ -1,0 +1,19 @@
+{
+  "name": "registration endpoint override",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://override.example/oauth/register",
+      "headers": {
+        "accept": "application/json",
+        "content-type": "application/json"
+      },
+      "json": { "client_name": "Override Client" }
+    },
+    "response": {
+      "status": 201,
+      "headers": { "content-type": "application/json" },
+      "json": { "client_id": "override-client" }
+    }
+  }]
+}

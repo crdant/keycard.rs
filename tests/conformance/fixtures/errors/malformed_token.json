@@ -1,0 +1,16 @@
+{
+  "name": "malformed token response",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "form": { "grant_type": "client_credentials" }
+    },
+    "response": {
+      "status": 200,
+      "headers": { "content-type": "application/json" },
+      "json": { "access_token": "" }
+    }
+  }]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "OAuth error decoding",
+  "exchanges": [{
+    "request": {
+      "method": "POST",
+      "url": "https://issuer.example/token",
+      "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "form": { "grant_type": "client_credentials" }
+    },
+    "response": {
+      "status": 400,
+      "headers": { "content-type": "application/json" },
+      "json": {
+        "error": "invalid_client",
+        "error_description": "credentials rejected",
+        "error_uri": "https://issuer.example/errors/invalid-client"
+      }
+    }
+  }]
+}
