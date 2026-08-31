@@ -9,3 +9,10 @@ publish = false
 [dependencies]
 keycard-http = { path = "../keycard-http" }
 keycard-mcp = { path = "../keycard-mcp" }
+rmcp = { version = "~3.1.4", default-features = false, features = ["server", "macros"] }
+
+[dev-dependencies]
+async-trait = "0.1"
+keycard = { path = "../.." }
+tokio = { version = "1", features = ["macros", "rt"] }
+url = "2"
