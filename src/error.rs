@@ -60,6 +60,9 @@ pub enum Error {
     #[error("invalid configuration: {0}")]
     Configuration(String),
 
+    #[error(transparent)]
+    Credential(#[from] crate::credential::CredentialError),
+
     #[error("HTTP transport failed: {source}")]
     Transport {
         #[source]

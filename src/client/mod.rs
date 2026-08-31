@@ -17,8 +17,8 @@ use url::Url;
 use crate::{
     protocol::{discovery_url, parse_token, response_error, validate_metadata},
     ApplicationCredential, AuthorizationServerMetadata, ClientAuthentication, ClientSecret,
-    CredentialContext, Error, HttpRequest, HttpResponse, HttpTransport, ReqwestTransport, Result,
-    SecretString, TokenResponse,
+    CredentialContext, CredentialError, Error, HttpRequest, HttpResponse, HttpTransport,
+    ReqwestTransport, Result, SecretString, TokenResponse,
 };
 
 pub use authorization_code::AuthorizationCodeBuilder;
@@ -99,7 +99,7 @@ impl Client {
             .await?
             .token_endpoint
             .clone()
-            .ok_or_else(|| Error::Protocol("metadata does not advertise a token_endpoint".into()))
+            .ok_or(CredentialError::MissingTokenEndpoint.into())
     }
 
     /// Resolves the authorization endpoint from cached discovery metadata.
@@ -145,6 +145,13 @@ impl Client {
                     client_id,
                     client_secret,
                 } => {
+                    if form_value(&form, "client_assertion").is_some()
+                        || form_value(&form, "client_assertion_type").is_some()
+                    {
+                        return Err(Error::Configuration(
+                            "client assertion and Basic authentication cannot be combined".into(),
+                        ));
+                    }
                     let encoded =
                         STANDARD.encode(format!("{client_id}:{}", client_secret.expose_secret()));
                     authorization = Some(format!("Basic {encoded}"));
