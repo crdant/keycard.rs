@@ -13,8 +13,11 @@ categories = ["authentication", "api-bindings"]
 members = [
     ".",
     "crates/keycard-a2a",
+    "crates/keycard-actix-web",
+    "crates/keycard-axum",
     "crates/keycard-http",
     "crates/keycard-mcp",
+    "crates/keycard-rmcp",
 ]
 resolver = "2"
 

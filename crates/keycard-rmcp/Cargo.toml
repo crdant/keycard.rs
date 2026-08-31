@@ -1,0 +1,11 @@
+[package]
+name = "keycard-rmcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "RMCP adapters for the Keycard Rust SDK"
+publish = false
+
+[dependencies]
+keycard-http = { path = "../keycard-http" }
+keycard-mcp = { path = "../keycard-mcp" }

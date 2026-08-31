@@ -1,0 +1,10 @@
+[package]
+name = "keycard-actix-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Actix Web adapters for the Keycard Rust SDK"
+publish = false
+
+[dependencies]
+keycard-http = { path = "../keycard-http" }

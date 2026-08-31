@@ -610,6 +610,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "keycard-actix-web"
+version = "0.1.0"
+dependencies = [
+ "keycard-http",
+]
+
+[[package]]
+name = "keycard-axum"
+version = "0.1.0"
+dependencies = [
+ "keycard-http",
+]
+
+[[package]]
 name = "keycard-http"
 version = "0.1.0"
 dependencies = [
@@ -632,6 +646,14 @@ dependencies = [
  "serde_json",
  "tokio",
  "url",
+]
+
+[[package]]
+name = "keycard-rmcp"
+version = "0.1.0"
+dependencies = [
+ "keycard-http",
+ "keycard-mcp",
 ]
 
 [[package]]
