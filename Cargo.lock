@@ -625,8 +625,13 @@ dependencies = [
 name = "keycard-mcp"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "base64",
  "keycard",
  "keycard-http",
+ "serde_json",
+ "tokio",
+ "url",
 ]
 
 [[package]]
