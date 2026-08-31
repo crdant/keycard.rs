@@ -6,10 +6,42 @@ license.workspace = true
 description = "RMCP adapters for the Keycard Rust SDK"
 publish = false
 
+[features]
+default = ["server"]
+server = [
+    "dep:keycard-http",
+    "dep:keycard-mcp",
+    "rmcp/server",
+    "rmcp/macros",
+]
+client = ["rmcp/client"]
+auth = ["client", "rmcp/auth"]
+transport-streamable-http-client-reqwest = [
+    "client",
+    "dep:reqwest",
+    "rmcp/transport-streamable-http-client-reqwest",
+]
+reqwest = ["rmcp/reqwest"]
+reqwest-native-tls = ["rmcp/reqwest-native-tls"]
+reqwest-tls-no-provider = ["rmcp/reqwest-tls-no-provider"]
+
 [dependencies]
-keycard-http = { path = "../keycard-http" }
-keycard-mcp = { path = "../keycard-mcp" }
-rmcp = { version = "~3.1.4", default-features = false, features = ["server", "macros"] }
+keycard-http = { path = "../keycard-http", optional = true }
+keycard-mcp = { path = "../keycard-mcp", optional = true }
+reqwest = { version = "0.13.2", default-features = false, optional = true }
+rmcp = { version = "~3.1.4", default-features = false }
+
+[[example]]
+name = "client_oauth"
+required-features = [
+    "auth",
+    "transport-streamable-http-client-reqwest",
+    "reqwest",
+]
+
+[[example]]
+name = "server_metadata"
+required-features = ["server"]
 
 [dev-dependencies]
 async-trait = "0.1"
