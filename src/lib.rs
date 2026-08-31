@@ -49,7 +49,9 @@ pub use client::{
 };
 pub use clock::{Clock, SystemClock};
 pub use credential::{
-    ApplicationCredential, ClientAuthentication, ClientSecret, CredentialContext,
+    ApplicationCredential, ClientAuthentication, ClientSecret, CredentialContext, CredentialError,
+    FilePrivateKeyStorage, ManagedRsaKeyring, PrivateKeyStorage, PublicJwk, PublicJwks,
+    WebIdentity, JWT_BEARER_ASSERTION_TYPE,
 };
 pub use error::{Error, ErrorDetail, OAuthError, ResourceAccessError, Result};
 pub use http::{HeaderMap, Method, StatusCode};
