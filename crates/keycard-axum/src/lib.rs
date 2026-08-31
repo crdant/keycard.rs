@@ -186,9 +186,8 @@ fn outcome_response(outcome: HttpOutcome) -> Response {
 
 /// Authenticated request context extracted from request extensions.
 ///
-/// Extraction removes the context from extensions instead of cloning it, so
-/// raw bearer-token storage is not duplicated. Put this extractor after any
-/// other extractor that directly reads `AuthContext` from extensions.
+/// Extraction clones the request-local context so multiple extractors and
+/// middleware can inspect the authenticated request independently.
 pub struct Authenticated(pub AuthContext);
 
 impl Deref for Authenticated {
@@ -223,7 +222,8 @@ where
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         parts
             .extensions
-            .remove::<AuthContext>()
+            .get::<AuthContext>()
+            .cloned()
             .map(Self)
             .ok_or(MissingAuthContext)
     }

@@ -145,7 +145,7 @@ async fn preserves_the_application_service_error_type() {
 }
 
 #[tokio::test]
-async fn extractor_rejects_missing_context_and_moves_instead_of_cloning() {
+async fn extractor_rejects_missing_context_and_preserves_it_for_other_consumers() {
     let app = Router::new().route(
         "/unprotected",
         get(|_auth: Authenticated| async { StatusCode::NO_CONTENT }),
@@ -174,7 +174,15 @@ async fn extractor_rejects_missing_context_and_moves_instead_of_cloning() {
         .await
         .unwrap();
     assert_eq!(extracted.access_token.subject, "alice");
-    assert!(parts.extensions.get::<AuthContext>().is_none());
+    assert_eq!(
+        parts
+            .extensions
+            .get::<AuthContext>()
+            .unwrap()
+            .access_token
+            .subject,
+        "alice"
+    );
 }
 
 #[tokio::test]
