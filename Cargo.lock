@@ -591,6 +591,7 @@ dependencies = [
  "thiserror",
  "tokio",
  "url",
+ "uuid",
 ]
 
 [[package]]
@@ -612,7 +613,12 @@ dependencies = [
 name = "keycard-http"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "http",
  "keycard",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

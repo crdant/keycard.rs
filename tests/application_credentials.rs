@@ -330,10 +330,19 @@ async fn managed_key_persists_as_private_pkcs8_and_reloads_same_jwks() {
             fs::metadata(&pem_path).unwrap().permissions().mode() & 0o777,
             0o600
         );
+        fs::set_permissions(&pem_path, fs::Permissions::from_mode(0o644)).unwrap();
     }
 
     let reloaded = ManagedRsaKeyring::new("persistent-key", storage).unwrap();
     assert_eq!(reloaded.public_jwks().await.unwrap(), first_jwks);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            fs::metadata(&pem_path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+    }
     fs::remove_dir_all(directory).unwrap();
 }
 
@@ -344,7 +353,7 @@ fn credential_debug_output_is_redacted_and_jwks_url_uses_origin() {
     assert!(!debug.contains("never-print-this-secret"));
     assert!(debug.contains("REDACTED"));
 
-    let url = Url::parse("https://app.example/some/path?query=yes#fragment").unwrap();
+    let url = Url::parse("https://user:password@app.example/some/path?query=yes#fragment").unwrap();
     assert_eq!(
         WebIdentity::client_jwks_url(&url).as_str(),
         "https://app.example/.well-known/jwks.json"

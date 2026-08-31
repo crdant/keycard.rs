@@ -238,8 +238,11 @@ impl FilePrivateKeyStorage {
 impl PrivateKeyStorage for FilePrivateKeyStorage {
     fn load(&self, key_id: &str) -> Result<Option<SecretString>, CredentialError> {
         let path = self.path(key_id)?;
-        match fs::read_to_string(path) {
-            Ok(pem) => Ok(Some(SecretString::new(pem))),
+        match fs::read_to_string(&path) {
+            Ok(pem) => {
+                set_private_permissions(&path)?;
+                Ok(Some(SecretString::new(pem)))
+            }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(error) => Err(CredentialError::Storage(error.to_string())),
         }
@@ -457,6 +460,8 @@ impl WebIdentity {
     /// Returns the conventional JWKS URL at the supplied application's origin.
     pub fn client_jwks_url(application_url: &Url) -> Url {
         let mut url = application_url.clone();
+        let _ = url.set_username("");
+        let _ = url.set_password(None);
         url.set_path("/.well-known/jwks.json");
         url.set_query(None);
         url.set_fragment(None);
