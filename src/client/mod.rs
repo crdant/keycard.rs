@@ -170,8 +170,11 @@ impl Client {
             }
         }
 
-        let mut serializer = url::form_urlencoded::Serializer::new(String::new());
-        serializer.extend_pairs(form.iter().map(|(key, value)| (*key, value.as_str())));
+        let body = {
+            let mut serializer = url::form_urlencoded::Serializer::new(String::new());
+            serializer.extend_pairs(form.iter().map(|(key, value)| (*key, value.as_str())));
+            serializer.finish().into_bytes()
+        };
         let mut request = HttpRequest::new(Method::POST, endpoint);
         request.headers.insert(
             CONTENT_TYPE,
@@ -183,7 +186,7 @@ impl Client {
             })?;
             request.headers.insert(AUTHORIZATION, value);
         }
-        request.body = serializer.finish().into_bytes();
+        request.body = body;
         let response = self.inner.transport.execute(request).await?;
         if !response.status.is_success() {
             return Err(response_error(response.status, &response.body));
