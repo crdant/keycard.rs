@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 /// identity derived from verified claims. It must never derive impersonation
 /// from an untrusted header, request body, or tool argument.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[must_use = "a grant must be passed to an authentication provider"]
 pub struct Grant {
     pub(crate) resources: Vec<String>,
     pub(crate) scopes: Vec<String>,

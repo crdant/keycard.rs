@@ -11,6 +11,7 @@ use crate::{
 use super::{parse_json_response, Client};
 
 /// Fluent dynamic-client registration.
+#[must_use = "a registration request does nothing until send is called"]
 pub struct RegistrationBuilder {
     pub(super) client: Client,
     pub(super) registration: ClientRegistration,

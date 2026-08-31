@@ -3,6 +3,7 @@ use crate::{Result, TokenResponse};
 use super::{push, push_joined, Client};
 
 /// Fluent client-credentials grant.
+#[must_use = "a client-credentials request does nothing until send is called"]
 pub struct ClientCredentialsBuilder {
     pub(super) client: Client,
     pub(super) resource: Option<String>,

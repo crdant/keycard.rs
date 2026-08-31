@@ -46,6 +46,7 @@ pub struct Client {
 }
 
 /// Fluent configuration for an asynchronous [`Client`].
+#[must_use = "a client builder does nothing until build is called"]
 pub struct ClientBuilder {
     issuer: String,
     credential: Option<Arc<dyn ApplicationCredential>>,

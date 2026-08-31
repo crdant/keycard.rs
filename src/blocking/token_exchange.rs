@@ -4,6 +4,7 @@ use crate::{Result, TokenResponse};
 
 use super::{Client, Runtime};
 
+#[must_use = "a token-exchange request does nothing until send is called"]
 pub struct TokenExchangeBuilder {
     pub(super) inner: crate::TokenExchangeBuilder,
     pub(super) runtime: Arc<Runtime>,
@@ -86,6 +87,7 @@ impl TokenExchangeBuilder {
     }
 }
 
+#[must_use = "an impersonation request does nothing until send is called"]
 pub struct ImpersonationBuilder {
     pub(super) inner: crate::ImpersonationBuilder,
     pub(super) runtime: Arc<Runtime>,

@@ -1,11 +1,15 @@
 [package]
 name = "keycard"
-version = "0.1.0"
-edition = "2021"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "An idiomatic Rust SDK for Keycard OAuth"
-license = "Apache-2.0"
-homepage = "https://www.keycard.ai/"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/keycard"
+readme.workspace = true
+exclude = [".agents/**"]
 keywords = ["keycard", "oauth", "authentication", "sdk"]
 categories = ["authentication", "api-bindings"]
 
@@ -49,8 +53,14 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [workspace.package]
 edition = "2021"
+rust-version = "1.88"
 license = "Apache-2.0"
 version = "0.1.0"
+repository = "https://github.com/crdant/keycard.rs"
+homepage = "https://github.com/crdant/keycard.rs"
+readme = "README.md"
 
 [workspace.dependencies]
-keycard = { path = "." }
+keycard = { version = "0.1.0", path = ".", default-features = false }
+keycard-http = { version = "0.1.0", path = "crates/keycard-http", default-features = false }
+keycard-mcp = { version = "0.1.0", path = "crates/keycard-mcp", default-features = false }

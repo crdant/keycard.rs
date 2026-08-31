@@ -5,6 +5,7 @@ use crate::{Result, SecretString, TokenResponse};
 use super::{Client, Runtime};
 
 /// Fluent synchronous refresh-token grant.
+#[must_use = "a refresh-token request does nothing until send is called"]
 pub struct RefreshTokenBuilder {
     pub(super) inner: crate::RefreshTokenBuilder,
     pub(super) runtime: Arc<Runtime>,

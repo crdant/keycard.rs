@@ -97,6 +97,7 @@ impl TokenVerifier {
     }
 }
 
+#[must_use = "a token verifier builder does nothing until build is called"]
 pub struct TokenVerifierBuilder {
     issuers: Vec<Url>,
     audiences: Vec<String>,

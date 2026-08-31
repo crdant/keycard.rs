@@ -257,6 +257,7 @@ impl<V> BearerAuthenticator<V> {
     }
 
     /// Requires all listed scopes after successful cryptographic verification.
+    #[must_use = "required scopes are applied to the returned authenticator"]
     pub fn required_scopes<I, S>(mut self, scopes: I) -> Self
     where
         I: IntoIterator<Item = S>,

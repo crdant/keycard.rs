@@ -4,6 +4,7 @@ use crate::{ClientRegistration, ClientRegistrationResponse, Result};
 
 use super::{Client, Runtime};
 
+#[must_use = "a registration request does nothing until send is called"]
 pub struct RegistrationBuilder {
     pub(super) inner: crate::RegistrationBuilder,
     pub(super) runtime: Arc<Runtime>,

@@ -2,13 +2,19 @@
 name = "keycard-mcp"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+documentation = "https://docs.rs/keycard-mcp"
 description = "Framework-neutral MCP authentication for the Keycard Rust SDK"
-publish = false
+keywords = ["keycard", "oauth", "mcp", "authentication"]
+categories = ["authentication", "api-bindings"]
 
 [dependencies]
 keycard.workspace = true
-keycard-http = { path = "../keycard-http" }
+keycard-http.workspace = true
 tokio = { version = "1", features = ["sync"] }
 
 [dev-dependencies]

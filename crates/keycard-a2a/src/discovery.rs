@@ -49,6 +49,7 @@ impl ServiceDiscovery {
     }
 
     /// Sets the cache TTL. A zero TTL disables effective caching.
+    #[must_use = "the cache TTL is applied to the returned discovery service"]
     pub fn with_cache_ttl(mut self, cache_ttl: Duration) -> Self {
         self.cache_ttl = cache_ttl;
         self

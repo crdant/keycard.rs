@@ -2,9 +2,15 @@
 name = "keycard-rmcp"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+documentation = "https://docs.rs/keycard-rmcp"
 description = "RMCP adapters for the Keycard Rust SDK"
-publish = false
+keywords = ["keycard", "oauth", "mcp", "rmcp"]
+categories = ["authentication", "api-bindings"]
 
 [features]
 default = ["server"]
@@ -26,8 +32,8 @@ reqwest-native-tls = ["rmcp/reqwest-native-tls"]
 reqwest-tls-no-provider = ["rmcp/reqwest-tls-no-provider"]
 
 [dependencies]
-keycard-http = { path = "../keycard-http", optional = true }
-keycard-mcp = { path = "../keycard-mcp", optional = true }
+keycard-http = { workspace = true, optional = true }
+keycard-mcp = { workspace = true, optional = true }
 reqwest = { version = "0.13.2", default-features = false, optional = true }
 rmcp = { version = "~3.1.4", default-features = false }
 
@@ -45,6 +51,6 @@ required-features = ["server"]
 
 [dev-dependencies]
 async-trait = "0.1"
-keycard = { path = "../.." }
+keycard.workspace = true
 tokio = { version = "1", features = ["macros", "rt"] }
 url = "2"

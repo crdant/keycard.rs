@@ -6,6 +6,7 @@ use crate::{
 use super::{push, push_joined, Client};
 
 /// Fluent RFC 8693 token exchange.
+#[must_use = "a token-exchange request does nothing until send is called"]
 pub struct TokenExchangeBuilder {
     pub(super) client: Client,
     pub(super) subject_token: String,
@@ -107,6 +108,7 @@ impl TokenExchangeBuilder {
 }
 
 /// Fluent Keycard substitute-user token exchange.
+#[must_use = "an impersonation request does nothing until send is called"]
 pub struct ImpersonationBuilder {
     pub(super) client: Client,
     pub(super) user_identifier: String,

@@ -5,6 +5,7 @@ use crate::{ConfigurationErrorKind, Error, Result, TokenResponse};
 use super::{push, Client};
 
 /// Fluent authorization-code exchange.
+#[must_use = "an authorization-code request does nothing until send is called"]
 pub struct AuthorizationCodeBuilder {
     pub(super) client: Client,
     pub(super) code: String,

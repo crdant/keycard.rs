@@ -42,6 +42,7 @@ pub struct Pkce {
 
 /// Parameters used to build an OAuth authorization URL.
 #[derive(Clone, Debug)]
+#[must_use = "an authorization request must be passed to authorize_url"]
 pub struct AuthorizeRequest {
     pub client_id: String,
     pub redirect_uri: Url,
@@ -94,6 +95,7 @@ impl AuthorizeRequest {
 
 /// RFC 7591 dynamic-client registration request.
 #[derive(Clone, Debug, Default, Serialize)]
+#[must_use = "a client registration must be sent with Client::register"]
 pub struct ClientRegistration {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client_name: Option<String>,

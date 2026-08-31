@@ -36,6 +36,7 @@ pub struct Client {
 }
 
 /// Fluent configuration for a synchronous [`Client`].
+#[must_use = "a client builder does nothing until build is called"]
 pub struct ClientBuilder {
     inner: crate::ClientBuilder,
 }

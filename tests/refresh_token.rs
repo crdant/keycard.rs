@@ -5,8 +5,9 @@ use std::{
 
 use async_trait::async_trait;
 use keycard::{
-    ApplicationCredential, Client, ClientAuthentication, CredentialContext, Error, HeaderMap,
-    HttpRequest, HttpResponse, HttpTransport, Result, SecretString, StatusCode, Url,
+    ApplicationCredential, Client, ClientAuthentication, ConfigurationErrorKind, CredentialContext,
+    Error, HeaderMap, HttpRequest, HttpResponse, HttpTransport, Result, SecretString, StatusCode,
+    Url,
 };
 
 #[derive(Clone)]
@@ -211,7 +212,9 @@ async fn unauthenticated_refresh_fails_before_transport() {
 
     assert!(matches!(
         client.refresh_token("refresh").send().await,
-        Err(Error::Configuration(message)) if message.contains("client_id")
+        Err(Error::Configuration(error))
+            if error.kind() == ConfigurationErrorKind::MissingRequiredValue
+                && error.message().contains("client_id")
     ));
     assert_eq!(transport.request_count(), 0);
 }

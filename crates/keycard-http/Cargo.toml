@@ -2,9 +2,15 @@
 name = "keycard-http"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+documentation = "https://docs.rs/keycard-http"
 description = "Framework-neutral HTTP authentication for the Keycard Rust SDK"
-publish = false
+keywords = ["keycard", "oauth", "http", "authentication"]
+categories = ["authentication", "web-programming"]
 
 [dependencies]
 async-trait = "0.1"

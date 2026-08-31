@@ -160,6 +160,7 @@ impl LoopbackPending {
 }
 
 /// Fluent native-browser authorization-code flow.
+#[must_use = "a native-authentication request does nothing until send is called"]
 pub struct NativeAuthenticationBuilder {
     client: Client,
     client_id: String,

@@ -1,8 +1,9 @@
-use crate::{Error, Result, SecretString, TokenResponse};
+use crate::{ConfigurationErrorKind, Error, Result, SecretString, TokenResponse};
 
 use super::{push, push_joined, Client};
 
 /// Fluent refresh-token grant.
+#[must_use = "a refresh-token request does nothing until send is called"]
 pub struct RefreshTokenBuilder {
     pub(super) client: Client,
     pub(super) refresh_token: SecretString,
@@ -44,8 +45,9 @@ impl RefreshTokenBuilder {
     /// Sends the refresh-token grant.
     pub async fn send(self) -> Result<TokenResponse> {
         if !self.client.has_credential() && self.client_id.is_none() {
-            return Err(Error::Configuration(
-                "refresh-token grant requires an application credential or client_id".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::MissingRequiredValue,
+                "refresh-token grant requires an application credential or client_id",
             ));
         }
         let mut form = vec![

@@ -7,6 +7,7 @@ use crate::{BrowserOpener, CallbackServer, PkceMethod, Result, TokenResponse};
 use super::{Client, Runtime};
 
 /// Synchronous facade for native browser/loopback authentication.
+#[must_use = "a native-authentication request does nothing until send is called"]
 pub struct NativeAuthenticationBuilder {
     inner: crate::NativeAuthenticationBuilder,
     runtime: Arc<Runtime>,

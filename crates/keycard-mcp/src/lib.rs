@@ -7,6 +7,18 @@
 //!
 //! This crate intentionally contains no request parsing, route mounting, or
 //! dependency on a Rust MCP or web framework.
+//!
+//! Grants can stack resources and override scopes without performing work
+//! until they are passed to an [`AuthProvider`]:
+//!
+//! ```
+//! use keycard_mcp::Grant;
+//!
+//! let grant = Grant::for_resources(["https://calendar.example", "https://mail.example"])
+//!     .scope("profile:read")
+//!     .scope_for("https://mail.example", "mail:send");
+//! assert_eq!(grant.resources().len(), 2);
+//! ```
 
 mod grant;
 mod metadata;

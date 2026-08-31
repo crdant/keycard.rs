@@ -12,17 +12,18 @@
 //! Register logging outside or inside authentication according to whether it
 //! should observe rejected requests.
 //!
-//! ```rust,ignore
+//! ```rust,no_run
 //! use actix_web::{web, App, HttpResponse};
 //! use keycard::Url;
 //! use keycard_actix_web::{protected_resource_metadata, KeycardAuth, KeycardAuthContext};
-//! use keycard_http::{BearerAuthenticator, ProtectedResourceMetadata};
+//! use keycard_http::{BearerAuthenticator, BearerTokenVerifier, ProtectedResourceMetadata};
 //!
+//! # fn app<V: BearerTokenVerifier + 'static>(verifier: V) {
 //! let resource = Url::parse("https://api.example/mcp").unwrap();
 //! let authenticator = BearerAuthenticator::new(verifier).required_scopes(["mcp:invoke"]);
 //! let metadata = ProtectedResourceMetadata::new(resource.clone());
 //!
-//! App::new()
+//! let _app = App::new()
 //!     .service(protected_resource_metadata(metadata).unwrap())
 //!     .service(
 //!         web::scope("/mcp")
@@ -31,6 +32,7 @@
 //!                 HttpResponse::Ok().body(auth.access_token.subject.clone())
 //!             })),
 //!     );
+//! # }
 //! ```
 
 use std::{

@@ -2,20 +2,26 @@
 name = "keycard-axum"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+documentation = "https://docs.rs/keycard-axum"
 description = "Axum and Tower adapters for the Keycard Rust SDK"
-publish = false
+keywords = ["keycard", "oauth", "axum", "authentication"]
+categories = ["authentication", "web-programming"]
 
 [dependencies]
 axum = "0.8"
-keycard-http = { path = "../keycard-http" }
+keycard-http.workspace = true
 http = "1"
 tower = "0.5"
 url = "2"
 
 [dev-dependencies]
 async-trait = "0.1"
-keycard = { path = "../.." }
+keycard.workspace = true
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
 tower = { version = "0.5", features = ["util"] }

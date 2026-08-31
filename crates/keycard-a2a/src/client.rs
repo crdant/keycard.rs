@@ -26,6 +26,7 @@ pub struct DelegationClient {
 }
 
 /// Builder for [`DelegationClient`].
+#[must_use = "a delegation client builder does nothing until build is called"]
 pub struct DelegationClientBuilder {
     oauth: Client,
     transport: Option<Arc<dyn HttpTransport>>,

@@ -2,9 +2,11 @@ use std::fmt;
 
 use serde::Deserialize;
 
-/// An owned secret that is redacted from `Debug` output.
+/// An owned secret that is redacted from `Debug` output and does not implement
+/// `Display`.
 ///
 /// Accessing the value is deliberately explicit through [`Self::expose_secret`].
+/// The value uses ordinary owned memory; memory zeroization is not guaranteed.
 #[derive(Clone, Default, Deserialize, Eq, Hash, PartialEq)]
 pub struct SecretString(String);
 

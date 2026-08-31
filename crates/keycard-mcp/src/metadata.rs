@@ -3,6 +3,7 @@ use keycard_http::ProtectedResourceMetadata;
 
 /// Fluent, framework-neutral RFC 9728 metadata configuration.
 #[derive(Clone, Debug)]
+#[must_use = "a metadata builder does nothing until build is called"]
 pub struct MetadataBuilder {
     metadata: ProtectedResourceMetadata,
 }

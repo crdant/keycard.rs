@@ -6,6 +6,7 @@ use crate::{Result, TokenResponse};
 
 use super::{Client, Runtime};
 
+#[must_use = "an authorization-code request does nothing until send is called"]
 pub struct AuthorizationCodeBuilder {
     pub(super) inner: crate::AuthorizationCodeBuilder,
     pub(super) runtime: Arc<Runtime>,

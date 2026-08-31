@@ -4,6 +4,7 @@ use crate::{Result, TokenResponse};
 
 use super::{Client, Runtime};
 
+#[must_use = "a client-credentials request does nothing until send is called"]
 pub struct ClientCredentialsBuilder {
     pub(super) inner: crate::ClientCredentialsBuilder,
     pub(super) runtime: Arc<Runtime>,

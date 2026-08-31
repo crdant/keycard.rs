@@ -94,6 +94,7 @@ impl fmt::Debug for AuthProvider {
 
 /// Fallible configuration for an [`AuthProvider`].
 #[derive(Default)]
+#[must_use = "an authentication provider builder does nothing until build is called"]
 pub struct AuthProviderBuilder {
     issuers: Vec<String>,
     credential: Option<Arc<dyn ApplicationCredential>>,
