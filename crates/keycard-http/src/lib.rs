@@ -1,4 +1,15 @@
-//! Framework-neutral HTTP authentication primitives for Keycard.
+//! Framework-neutral protected-resource authentication for Keycard.
 //!
-//! This crate is scaffolded by the SDK foundation. Bearer authentication and
-//! metadata handlers will be built here without coupling to a web framework.
+//! [`BearerAuthenticator`] parses an HTTP `Authorization` header, delegates
+//! verification through [`BearerTokenVerifier`], and returns an [`AuthContext`]
+//! suitable for request-local storage. Errors convert to safe [`HttpOutcome`]
+//! values without exposing the bearer token or verifier diagnostics.
+
+mod auth;
+mod metadata;
+
+pub use auth::{
+    AuthContext, AuthenticationError, AuthenticationErrorKind, BearerAuthenticator,
+    BearerTokenVerifier, HttpOutcome, VerificationError,
+};
+pub use metadata::{protected_resource_metadata_url, ProtectedResourceMetadata};
