@@ -1,5 +1,6 @@
 mod authorization_code;
 mod client_credentials;
+mod refresh_token;
 mod registration;
 mod token_exchange;
 
@@ -23,6 +24,7 @@ use crate::{
 
 pub use authorization_code::AuthorizationCodeBuilder;
 pub use client_credentials::ClientCredentialsBuilder;
+pub use refresh_token::RefreshTokenBuilder;
 pub use registration::RegistrationBuilder;
 pub use token_exchange::{ImpersonationBuilder, TokenExchangeBuilder};
 

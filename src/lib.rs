@@ -45,7 +45,7 @@ pub use challenge::{
 };
 pub use client::{
     AuthorizationCodeBuilder, Client, ClientBuilder, ClientCredentialsBuilder,
-    ImpersonationBuilder, RegistrationBuilder, TokenExchangeBuilder,
+    ImpersonationBuilder, RefreshTokenBuilder, RegistrationBuilder, TokenExchangeBuilder,
 };
 pub use clock::{Clock, SystemClock};
 pub use credential::{

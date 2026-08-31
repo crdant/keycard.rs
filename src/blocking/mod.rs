@@ -8,6 +8,7 @@ mod authorization_code;
 mod client_credentials;
 #[cfg(feature = "native-auth")]
 mod native_authentication;
+mod refresh_token;
 mod registration;
 mod token_exchange;
 
@@ -21,6 +22,7 @@ pub use authorization_code::AuthorizationCodeBuilder;
 pub use client_credentials::ClientCredentialsBuilder;
 #[cfg(feature = "native-auth")]
 pub use native_authentication::NativeAuthenticationBuilder;
+pub use refresh_token::RefreshTokenBuilder;
 pub use registration::RegistrationBuilder;
 pub use token_exchange::{ImpersonationBuilder, TokenExchangeBuilder};
 
