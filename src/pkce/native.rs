@@ -14,7 +14,10 @@ use tokio::{
 use url::Url;
 
 use super::{authorize_url_with_method, generate_pkce_with_method, random_state, PkceMethod};
-use crate::{AuthorizeRequest, Client, Error, Result, TokenResponse};
+use crate::{
+    AuthorizeRequest, Client, ConfigurationErrorKind, Error, ProtocolErrorKind, Result,
+    TokenResponse,
+};
 
 /// Default native redirect URI (`localhost`, port 8765, path `/callback`).
 pub const DEFAULT_REDIRECT_URI: &str = "http://localhost:8765/callback";
@@ -61,8 +64,9 @@ impl BrowserOpener for DefaultBrowserOpener {
             command
         };
         #[cfg(not(any(target_os = "windows", target_os = "macos", unix)))]
-        return Err(Error::Configuration(
-            "opening a browser is unsupported on this platform; provide a BrowserOpener".into(),
+        return Err(Error::configuration(
+            ConfigurationErrorKind::Unsupported,
+            "opening a browser is unsupported on this platform; provide a BrowserOpener",
         ));
 
         command.spawn().map_err(Error::transport)?;
@@ -107,9 +111,10 @@ impl PendingCallback for LoopbackPending {
     async fn wait(self: Box<Self>, expected_state: &str, timeout: Duration) -> Result<String> {
         match tokio::time::timeout(timeout, self.receive(expected_state)).await {
             Ok(result) => result,
-            Err(_) => Err(Error::Protocol(format!(
-                "authorization callback timed out after {timeout:?}"
-            ))),
+            Err(_) => Err(Error::protocol(
+                ProtocolErrorKind::InvalidCallback,
+                format!("authorization callback timed out after {timeout:?}"),
+            )),
         }
     }
 }
@@ -130,8 +135,9 @@ impl LoopbackPending {
             }
             if request.len() >= MAX_REQUEST_SIZE {
                 write_response(&mut stream, StatusCode::BAD_REQUEST, "Invalid callback").await?;
-                return Err(Error::Protocol(
-                    "authorization callback request is too large".into(),
+                return Err(Error::protocol(
+                    ProtocolErrorKind::InvalidCallback,
+                    "authorization callback request is too large",
                 ));
             }
         }
@@ -240,8 +246,9 @@ impl NativeAuthenticationBuilder {
     /// exchanges the authorization code for tokens.
     pub async fn send(self) -> Result<TokenResponse> {
         if self.client_id.is_empty() {
-            return Err(Error::Configuration(
-                "native authentication requires a client_id".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::MissingRequiredValue,
+                "native authentication requires a client_id",
             ));
         }
         let endpoint = self.client.authorization_endpoint().await?;
@@ -289,13 +296,17 @@ fn loopback_address(redirect_uri: &Url) -> Result<SocketAddr> {
         || redirect_uri.query().is_some()
         || redirect_uri.fragment().is_some()
     {
-        return Err(Error::Configuration(
-            "native redirect_uri must be an HTTP loopback URL without query or fragment".into(),
+        return Err(Error::configuration(
+            ConfigurationErrorKind::InvalidUrl,
+            "native redirect_uri must be an HTTP loopback URL without query or fragment",
         ));
     }
-    let host = redirect_uri
-        .host_str()
-        .ok_or_else(|| Error::Configuration("native redirect_uri must have a host".into()))?;
+    let host = redirect_uri.host_str().ok_or_else(|| {
+        Error::configuration(
+            ConfigurationErrorKind::InvalidUrl,
+            "native redirect_uri must have a host",
+        )
+    })?;
     let ip = match host {
         "localhost" => IpAddr::V4(Ipv4Addr::LOCALHOST),
         _ => host
@@ -303,50 +314,76 @@ fn loopback_address(redirect_uri: &Url) -> Result<SocketAddr> {
             .ok()
             .filter(IpAddr::is_loopback)
             .ok_or_else(|| {
-                Error::Configuration("native redirect_uri host must be loopback".into())
+                Error::configuration(
+                    ConfigurationErrorKind::InvalidUrl,
+                    "native redirect_uri host must be loopback",
+                )
             })?,
     };
     let port = redirect_uri.port().ok_or_else(|| {
-        Error::Configuration("native redirect_uri must include an explicit port".into())
+        Error::configuration(
+            ConfigurationErrorKind::InvalidUrl,
+            "native redirect_uri must include an explicit port",
+        )
     })?;
     Ok(SocketAddr::new(ip, port))
 }
 
 fn parse_callback_request(request: &[u8], callback_path: &str, state: &str) -> Result<String> {
-    let request = std::str::from_utf8(request)
-        .map_err(|_| Error::Protocol("authorization callback is not valid HTTP".into()))?;
-    let request_line = request
-        .lines()
-        .next()
-        .ok_or_else(|| Error::Protocol("authorization callback is empty".into()))?;
+    let request = std::str::from_utf8(request).map_err(|_| {
+        Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            "authorization callback is not valid HTTP",
+        )
+    })?;
+    let request_line = request.lines().next().ok_or_else(|| {
+        Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            "authorization callback is empty",
+        )
+    })?;
     let mut parts = request_line.split_whitespace();
     if parts.next() != Some("GET") {
-        return Err(Error::Protocol(
-            "authorization callback must use GET".into(),
+        return Err(Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            "authorization callback must use GET",
         ));
     }
-    let target = parts
-        .next()
-        .ok_or_else(|| Error::Protocol("authorization callback has no request target".into()))?;
+    let target = parts.next().ok_or_else(|| {
+        Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            "authorization callback has no request target",
+        )
+    })?;
     let callback = Url::parse("http://localhost")
         .expect("base URL is valid")
         .join(target)
-        .map_err(|error| Error::Protocol(format!("invalid authorization callback: {error}")))?;
+        .map_err(|error| {
+            Error::protocol(
+                ProtocolErrorKind::InvalidCallback,
+                format!("invalid authorization callback: {error}"),
+            )
+        })?;
     if callback.path() != callback_path {
-        return Err(Error::Protocol(format!(
-            "authorization callback path `{}` does not match `{callback_path}`",
-            callback.path()
-        )));
+        return Err(Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            format!(
+                "authorization callback path `{}` does not match `{callback_path}`",
+                callback.path()
+            ),
+        ));
     }
     let query: std::collections::HashMap<_, _> = callback.query_pairs().into_owned().collect();
     if query.get("state").map(String::as_str) != Some(state) {
-        return Err(Error::Protocol(
-            "authorization callback state does not match the request".into(),
+        return Err(Error::protocol(
+            ProtocolErrorKind::InvalidCallback,
+            "authorization callback state does not match the request",
         ));
     }
     if let Some(code) = query.get("error") {
         return Err(Error::oauth(
             StatusCode::BAD_REQUEST,
+            http::HeaderMap::new(),
             code.clone(),
             query.get("error_description").cloned(),
             query.get("error_uri").cloned(),
@@ -356,7 +393,12 @@ fn parse_callback_request(request: &[u8], callback_path: &str, state: &str) -> R
         .get("code")
         .filter(|code| !code.is_empty())
         .cloned()
-        .ok_or_else(|| Error::Protocol("authorization callback has no code".into()))
+        .ok_or_else(|| {
+            Error::protocol(
+                ProtocolErrorKind::MissingRequiredField,
+                "authorization callback has no code",
+            )
+        })
 }
 
 async fn write_response(

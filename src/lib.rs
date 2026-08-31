@@ -53,7 +53,10 @@ pub use credential::{
     FilePrivateKeyStorage, ManagedRsaKeyring, PrivateKeyStorage, PublicJwk, PublicJwks,
     WebIdentity, JWT_BEARER_ASSERTION_TYPE,
 };
-pub use error::{Error, ErrorDetail, OAuthError, ResourceAccessError, Result};
+pub use error::{
+    ConfigurationError, ConfigurationErrorKind, Error, ErrorDetail, HttpError, OAuthError,
+    ProtocolError, ProtocolErrorKind, ResourceAccessError, ResponseDiagnostic, Result,
+};
 pub use http::{HeaderMap, Method, StatusCode};
 pub use models::{
     AuthorizationServerMetadata, AuthorizeRequest, ClientRegistration, ClientRegistrationResponse,

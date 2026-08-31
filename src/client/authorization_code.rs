@@ -1,6 +1,6 @@
 use url::Url;
 
-use crate::{Error, Result, TokenResponse};
+use crate::{ConfigurationErrorKind, Error, Result, TokenResponse};
 
 use super::{push, Client};
 
@@ -29,8 +29,9 @@ impl AuthorizationCodeBuilder {
 
     pub async fn send(self) -> Result<TokenResponse> {
         if !self.client.has_credential() && self.client_id.is_none() {
-            return Err(Error::Configuration(
-                "authorization-code exchange requires basic auth or client_id".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::MissingRequiredValue,
+                "authorization-code exchange requires basic auth or client_id",
             ));
         }
         let mut form = vec![

@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use keycard::{
-    authorize_url, generate_pkce, AuthorizeRequest, Client, ClientRegistration, Error, StatusCode,
-    Url, ACCESS_TOKEN_TYPE,
+    authorize_url, generate_pkce, AuthorizeRequest, Client, ClientRegistration, Error,
+    ProtocolErrorKind, StatusCode, Url, ACCESS_TOKEN_TYPE,
 };
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -57,7 +57,10 @@ async fn discovery_rejects_an_issuer_mismatch() {
         .unwrap();
 
     let error = client.discover().await.unwrap_err();
-    assert!(matches!(error, Error::Protocol(message) if message.contains("does not match")));
+    assert!(matches!(
+        error,
+        Error::Protocol(error) if error.kind() == ProtocolErrorKind::IssuerMismatch
+    ));
     transport.assert_finished();
 }
 
@@ -72,7 +75,10 @@ async fn discovery_rejects_malformed_json() {
         .unwrap();
 
     let error = client.discover().await.unwrap_err();
-    assert!(matches!(error, Error::Protocol(message) if message.contains("not valid JSON")));
+    assert!(matches!(
+        error,
+        Error::Protocol(error) if error.kind() == ProtocolErrorKind::InvalidResponse
+    ));
     transport.assert_finished();
 }
 
@@ -235,7 +241,10 @@ async fn malformed_successful_token_response_is_a_protocol_error() {
 
     let error = client.client_credentials().send().await.unwrap_err();
 
-    assert!(matches!(error, Error::Protocol(message) if message.contains("access_token")));
+    assert!(matches!(
+        error,
+        Error::Protocol(error) if error.kind() == ProtocolErrorKind::MissingRequiredField
+    ));
     transport.assert_finished();
 }
 

@@ -350,7 +350,7 @@ fn exchange_error_code(error: &Error) -> &'static str {
     match error {
         Error::Credential(_) => "credential_error",
         Error::Transport { .. } => "transport_error",
-        Error::Http { .. } => "http_error",
+        Error::Http(_) => "http_error",
         Error::OAuth(_) => "oauth_error",
         Error::Configuration(_) => "configuration_error",
         Error::Protocol(_) => "protocol_error",

@@ -1,6 +1,6 @@
 use crate::{
-    protocol::substitute_user_token, Error, Result, TokenResponse, ACCESS_TOKEN_TYPE,
-    SUBSTITUTE_USER_TOKEN_TYPE, TOKEN_EXCHANGE_GRANT,
+    protocol::substitute_user_token, ConfigurationErrorKind, Error, Result, TokenResponse,
+    ACCESS_TOKEN_TYPE, SUBSTITUTE_USER_TOKEN_TYPE, TOKEN_EXCHANGE_GRANT,
 };
 
 use super::{push, push_joined, Client};
@@ -79,7 +79,10 @@ impl TokenExchangeBuilder {
 
     pub async fn send(self) -> Result<TokenResponse> {
         if self.subject_token.is_empty() {
-            return Err(Error::Configuration("subject token cannot be empty".into()));
+            return Err(Error::configuration(
+                ConfigurationErrorKind::MissingRequiredValue,
+                "subject token cannot be empty",
+            ));
         }
         let mut form = vec![
             ("grant_type", TOKEN_EXCHANGE_GRANT.into()),
@@ -128,8 +131,9 @@ impl ImpersonationBuilder {
 
     pub async fn send(self) -> Result<TokenResponse> {
         if self.resource.is_empty() {
-            return Err(Error::Configuration(
-                "impersonation resource cannot be empty".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::MissingRequiredValue,
+                "impersonation resource cannot be empty",
             ));
         }
         let subject_token = substitute_user_token(&self.user_identifier)?;

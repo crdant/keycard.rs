@@ -5,7 +5,9 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use url::Url;
 
-use crate::{protocol::response_error, Error, HttpRequest, HttpTransport, Result};
+use crate::{
+    protocol::response_error, Error, HttpRequest, HttpTransport, ProtocolErrorKind, Result,
+};
 
 /// RFC 9728 protected-resource metadata used by native authorization.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -55,7 +57,10 @@ pub fn parse_resource_metadata_url(header: &str) -> Result<Url> {
                 }
                 let value = parse_auth_value(header, cursor)?;
                 let url = Url::parse(&value).map_err(|error| {
-                    Error::Protocol(format!("invalid resource_metadata URL: {error}"))
+                    Error::protocol(
+                        ProtocolErrorKind::InvalidChallenge,
+                        format!("invalid resource_metadata URL: {error}"),
+                    )
                 })?;
                 validate_http_url(&url, "resource_metadata")?;
                 return Ok(url);
@@ -63,8 +68,9 @@ pub fn parse_resource_metadata_url(header: &str) -> Result<Url> {
         }
         offset = after;
     }
-    Err(Error::Protocol(
-        "WWW-Authenticate challenge has no resource_metadata parameter".into(),
+    Err(Error::protocol(
+        ProtocolErrorKind::InvalidChallenge,
+        "WWW-Authenticate challenge has no resource_metadata parameter",
     ))
 }
 
@@ -80,17 +86,23 @@ pub async fn fetch_protected_resource_metadata(
         .insert(ACCEPT, HeaderValue::from_static("application/json"));
     let response = transport.execute(request).await?;
     if !response.status.is_success() {
-        return Err(response_error(response.status, &response.body));
+        return Err(response_error(
+            response.status,
+            response.headers,
+            &response.body,
+        ));
     }
     let metadata: ProtectedResourceMetadata =
         serde_json::from_slice(&response.body).map_err(|e| {
-            Error::Protocol(format!(
-                "protected-resource metadata is not valid JSON: {e}"
-            ))
+            Error::protocol(
+                ProtocolErrorKind::InvalidMetadata,
+                format!("protected-resource metadata is not valid JSON: {e}"),
+            )
         })?;
     if metadata.authorization_servers.is_empty() {
-        return Err(Error::Protocol(
-            "protected-resource metadata has no authorization_servers".into(),
+        return Err(Error::protocol(
+            ProtocolErrorKind::MissingRequiredField,
+            "protected-resource metadata has no authorization_servers",
         ));
     }
     for issuer in &metadata.authorization_servers {
@@ -121,7 +133,10 @@ fn parse_auth_value(header: &str, start: usize) -> Result<String> {
             .position(|byte| byte.is_ascii_whitespace() || *byte == b',')
             .map_or(bytes.len(), |position| start + position);
         if start == end {
-            return Err(Error::Protocol("resource_metadata value is empty".into()));
+            return Err(Error::protocol(
+                ProtocolErrorKind::InvalidChallenge,
+                "resource_metadata value is empty",
+            ));
         }
         return Ok(header[start..end].to_owned());
     }
@@ -136,15 +151,19 @@ fn parse_auth_value(header: &str, start: usize) -> Result<String> {
             escaped = true;
         } else if character == '"' {
             if value.is_empty() {
-                return Err(Error::Protocol("resource_metadata value is empty".into()));
+                return Err(Error::protocol(
+                    ProtocolErrorKind::InvalidChallenge,
+                    "resource_metadata value is empty",
+                ));
             }
             return Ok(value);
         } else {
             value.push(character);
         }
     }
-    Err(Error::Protocol(
-        "resource_metadata has an unterminated quoted value".into(),
+    Err(Error::protocol(
+        ProtocolErrorKind::InvalidChallenge,
+        "resource_metadata has an unterminated quoted value",
     ))
 }
 
@@ -156,9 +175,10 @@ fn validate_http_url(url: &Url, name: &str) -> Result<()> {
     if matches!(url.scheme(), "http" | "https") && url.host_str().is_some() {
         Ok(())
     } else {
-        Err(Error::Protocol(format!(
-            "{name} must be an absolute HTTP(S) URL"
-        )))
+        Err(Error::protocol(
+            ProtocolErrorKind::InvalidMetadata,
+            format!("{name} must be an absolute HTTP(S) URL"),
+        ))
     }
 }
 

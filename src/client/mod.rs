@@ -18,8 +18,8 @@ use url::Url;
 use crate::{
     protocol::{discovery_url, parse_token, response_error, validate_metadata},
     ApplicationCredential, AuthorizationServerMetadata, ClientAuthentication, ClientSecret,
-    CredentialContext, CredentialError, Error, HttpRequest, HttpResponse, HttpTransport,
-    ReqwestTransport, Result, SecretString, TokenResponse,
+    ConfigurationErrorKind, CredentialContext, CredentialError, Error, HttpRequest, HttpResponse,
+    HttpTransport, ProtocolErrorKind, ReqwestTransport, Result, SecretString, TokenResponse,
 };
 
 pub use authorization_code::AuthorizationCodeBuilder;
@@ -111,7 +111,10 @@ impl Client {
             .authorization_endpoint
             .clone()
             .ok_or_else(|| {
-                Error::Protocol("metadata does not advertise an authorization_endpoint".into())
+                Error::protocol(
+                    ProtocolErrorKind::MissingRequiredField,
+                    "metadata does not advertise an authorization_endpoint",
+                )
             })
     }
 
@@ -124,7 +127,10 @@ impl Client {
             .registration_endpoint
             .clone()
             .ok_or_else(|| {
-                Error::Protocol("metadata does not advertise a registration_endpoint".into())
+                Error::protocol(
+                    ProtocolErrorKind::MissingRequiredField,
+                    "metadata does not advertise a registration_endpoint",
+                )
             })
     }
 
@@ -150,8 +156,9 @@ impl Client {
                     if form_value(&form, "client_assertion").is_some()
                         || form_value(&form, "client_assertion_type").is_some()
                     {
-                        return Err(Error::Configuration(
-                            "client assertion and Basic authentication cannot be combined".into(),
+                        return Err(Error::configuration(
+                            ConfigurationErrorKind::ConflictingOptions,
+                            "client assertion and Basic authentication cannot be combined",
                         ));
                     }
                     let encoded =
@@ -184,14 +191,21 @@ impl Client {
         );
         if let Some(authorization) = authorization {
             let value = HeaderValue::from_str(&authorization).map_err(|error| {
-                Error::Configuration(format!("credential produced an invalid header: {error}"))
+                Error::configuration(
+                    ConfigurationErrorKind::InvalidValue,
+                    format!("credential produced an invalid header: {error}"),
+                )
             })?;
             request.headers.insert(AUTHORIZATION, value);
         }
         request.body = body;
         let response = self.inner.transport.execute(request).await?;
         if !response.status.is_success() {
-            return Err(response_error(response.status, &response.body));
+            return Err(response_error(
+                response.status,
+                response.headers,
+                &response.body,
+            ));
         }
         parse_token(&response.body)
     }
@@ -257,21 +271,28 @@ impl ClientBuilder {
     }
 
     pub fn build(self) -> Result<Client> {
-        let issuer = Url::parse(&self.issuer)
-            .map_err(|error| Error::Configuration(format!("invalid issuer URL: {error}")))?;
+        let issuer = Url::parse(&self.issuer).map_err(|error| {
+            Error::configuration(
+                ConfigurationErrorKind::InvalidUrl,
+                format!("invalid issuer URL: {error}"),
+            )
+        })?;
         if !matches!(issuer.scheme(), "http" | "https") || issuer.host_str().is_none() {
-            return Err(Error::Configuration(
-                "issuer must be an absolute HTTP(S) URL".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::InvalidUrl,
+                "issuer must be an absolute HTTP(S) URL",
             ));
         }
         if issuer.query().is_some() || issuer.fragment().is_some() {
-            return Err(Error::Configuration(
-                "issuer URL cannot contain a query or fragment".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::InvalidUrl,
+                "issuer URL cannot contain a query or fragment",
             ));
         }
         if self.transport.is_some() && self.http.is_some() {
-            return Err(Error::Configuration(
-                "configure either transport or http_client, not both".into(),
+            return Err(Error::configuration(
+                ConfigurationErrorKind::ConflictingOptions,
+                "configure either transport or http_client, not both",
             ));
         }
         let transport: Arc<dyn HttpTransport> = match self.transport {
@@ -332,10 +353,18 @@ where
     F: FnOnce(T) -> Result<T>,
 {
     if !response.status.is_success() {
-        return Err(response_error(response.status, &response.body));
+        return Err(response_error(
+            response.status,
+            response.headers,
+            &response.body,
+        ));
     }
-    let parsed = serde_json::from_slice(&response.body)
-        .map_err(|error| Error::Protocol(format!("response is not valid JSON: {error}")))?;
+    let parsed = serde_json::from_slice(&response.body).map_err(|error| {
+        Error::protocol(
+            ProtocolErrorKind::InvalidResponse,
+            format!("response is not valid JSON: {error}"),
+        )
+    })?;
     validate(parsed)
 }
 

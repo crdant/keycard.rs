@@ -125,7 +125,10 @@ impl ClientBuilder {
 
     pub fn build(self) -> Result<Client> {
         let runtime = Runtime::new().map_err(|error| {
-            crate::Error::Configuration(format!("failed to create async runtime: {error}"))
+            crate::Error::configuration(
+                crate::ConfigurationErrorKind::RuntimeInitialization,
+                format!("failed to create async runtime: {error}"),
+            )
         })?;
         Ok(Client {
             inner: self.inner.build()?,

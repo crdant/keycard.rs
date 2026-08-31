@@ -5,7 +5,10 @@ use std::{
 
 use async_trait::async_trait;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use keycard::{Error, HeaderMap, HttpRequest, HttpResponse, HttpTransport, Result, StatusCode};
+use keycard::{
+    Error, HeaderMap, HttpRequest, HttpResponse, HttpTransport, ProtocolErrorKind, Result,
+    StatusCode,
+};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -186,21 +189,35 @@ fn assert_headers(name: &str, expected: &BTreeMap<String, String>, actual: &Head
 }
 
 fn response(stub: StubResponse) -> Result<HttpResponse> {
-    let status = StatusCode::from_u16(stub.status)
-        .map_err(|error| Error::Protocol(format!("fixture has invalid status: {error}")))?;
+    let status = StatusCode::from_u16(stub.status).map_err(|error| {
+        Error::protocol(
+            ProtocolErrorKind::InvalidResponse,
+            format!("fixture has invalid status: {error}"),
+        )
+    })?;
     let mut headers = HeaderMap::new();
     for (name, value) in stub.headers {
         let name = http::header::HeaderName::from_bytes(name.as_bytes()).map_err(|error| {
-            Error::Protocol(format!("fixture has invalid header name: {error}"))
+            Error::protocol(
+                ProtocolErrorKind::InvalidResponse,
+                format!("fixture has invalid header name: {error}"),
+            )
         })?;
         let value = http::header::HeaderValue::from_str(&value).map_err(|error| {
-            Error::Protocol(format!("fixture has invalid header value: {error}"))
+            Error::protocol(
+                ProtocolErrorKind::InvalidResponse,
+                format!("fixture has invalid header value: {error}"),
+            )
         })?;
         headers.insert(name, value);
     }
     let body = match (stub.json, stub.body) {
-        (Some(json), None) => serde_json::to_vec(&json)
-            .map_err(|error| Error::Protocol(format!("fixture JSON cannot be encoded: {error}")))?,
+        (Some(json), None) => serde_json::to_vec(&json).map_err(|error| {
+            Error::protocol(
+                ProtocolErrorKind::InvalidResponse,
+                format!("fixture JSON cannot be encoded: {error}"),
+            )
+        })?,
         (None, Some(body)) => body.into_bytes(),
         (None, None) => Vec::new(),
         (Some(_), Some(_)) => unreachable!("validated when transport was created"),

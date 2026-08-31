@@ -290,11 +290,12 @@ mod tests {
     impl HttpTransport for MockTransport {
         async fn execute(&self, request: HttpRequest) -> Result<HttpResponse> {
             self.urls.lock().await.push(request.url);
-            self.responses
-                .lock()
-                .await
-                .pop_front()
-                .ok_or_else(|| Error::Protocol("unexpected request".into()))
+            self.responses.lock().await.pop_front().ok_or_else(|| {
+                Error::protocol(
+                    crate::ProtocolErrorKind::InvalidResponse,
+                    "unexpected request",
+                )
+            })
         }
     }
     fn response(body: impl Into<Vec<u8>>) -> HttpResponse {

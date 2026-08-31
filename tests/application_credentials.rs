@@ -293,8 +293,10 @@ async fn basic_auth_cannot_be_combined_with_a_client_assertion() {
             .client_assertion("assertion", JWT_BEARER_ASSERTION_TYPE)
             .send()
             .await,
-        Err(Error::Configuration(message))
-            if message == "client assertion and Basic authentication cannot be combined"
+        Err(Error::Configuration(error))
+            if error.kind() == keycard::ConfigurationErrorKind::ConflictingOptions
+                && error.message()
+                    == "client assertion and Basic authentication cannot be combined"
     ));
     assert!(requests.lock().unwrap().is_empty());
 }

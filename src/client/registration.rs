@@ -4,7 +4,8 @@ use http::{
 };
 
 use crate::{
-    ClientRegistration, ClientRegistrationResponse, Error, HttpRequest, Result, SecretString,
+    ClientRegistration, ClientRegistrationResponse, ConfigurationErrorKind, Error, HttpRequest,
+    ProtocolErrorKind, Result, SecretString,
 };
 
 use super::{parse_json_response, Client};
@@ -38,18 +39,25 @@ impl RegistrationBuilder {
         if let Some(token) = token {
             let value = HeaderValue::from_str(&format!("Bearer {}", token.expose_secret()))
                 .map_err(|error| {
-                    Error::Configuration(format!("invalid initial access token: {error}"))
+                    Error::configuration(
+                        ConfigurationErrorKind::InvalidValue,
+                        format!("invalid initial access token: {error}"),
+                    )
                 })?;
             request.headers.insert(AUTHORIZATION, value);
         }
         request.body = serde_json::to_vec(&self.registration).map_err(|error| {
-            Error::Protocol(format!("failed to serialize registration request: {error}"))
+            Error::protocol(
+                ProtocolErrorKind::InvalidResponse,
+                format!("failed to serialize registration request: {error}"),
+            )
         })?;
         let response = self.client.inner.transport.execute(request).await?;
         parse_json_response(response, |registration: ClientRegistrationResponse| {
             if registration.client_id.is_empty() {
-                Err(Error::Protocol(
-                    "registration response contains an empty client_id".into(),
+                Err(Error::protocol(
+                    ProtocolErrorKind::MissingRequiredField,
+                    "registration response contains an empty client_id",
                 ))
             } else {
                 Ok(registration)
